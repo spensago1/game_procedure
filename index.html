@@ -1,0 +1,1992 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mesin Algoritma | Game Edukasi Interaktif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1f6fd1;
+      --primary-dark: #1656a6;
+      --primary-light: #e8f1fc;
+      --secondary: #0ea5e9;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f0f5fa;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --code-line-active: rgba(56, 189, 248, 0.25);
+      --code-border-active: #38bdf8;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #e6effa 0%, #f4f8fc 50%, #e2ecf9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--secondary);
+      outline-offset: 2px;
+    }
+
+    /* Layout Stage */
+    .stage {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(203, 213, 225, 0.8);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(31, 111, 209, 0.25);
+    }
+
+    .topbar .title {
+      flex: 1;
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-kelas {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .iconbtn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s, transform 0.12s;
+    }
+
+    .iconbtn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .iconbtn:active {
+      transform: scale(0.94);
+    }
+
+    .iconbtn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .iconbtn[aria-pressed="true"] .slash {
+      display: none;
+    }
+
+    .iconbtn[aria-pressed="false"] {
+      opacity: 0.72;
+    }
+
+    .fs-out {
+      display: none;
+    }
+    :fullscreen .fs-in {
+      display: none;
+    }
+    :fullscreen .fs-out {
+      display: inline;
+    }
+
+    /* Rotate Hint */
+    .rotate-hint {
+      display: none;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #fde68a;
+    }
+
+    .rotate-hint button {
+      background: #f59e0b;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 600px) and (orientation: portrait) {
+      .rotate-hint:not(.dismissed) {
+        display: flex;
+      }
+    }
+
+    /* Main Wrap */
+    .ma-wrap {
+      padding: 16px 20px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ma-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    /* HUD */
+    .ma-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid #e2e8f0;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+    }
+
+    .hud-pill.active-p1 {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      color: #1e40af;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    .hud-pill.active-p2 {
+      background: #fce7f3;
+      border-color: #ec4899;
+      color: #9d174d;
+      box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.25);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Main 2 Columns */
+    .ma-main {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 780px) {
+      .ma-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Code Panel */
+    .ma-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid #1e293b;
+    }
+
+    .ma-codehead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #334155;
+      gap: 8px;
+    }
+
+    .style-badge {
+      background: #1e293b;
+      color: #38bdf8;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+    }
+
+    .ma-inp {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid #475569;
+    }
+
+    .ma-inp b {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .ma-lines {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: flex-start;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+      white-space: pre;
+    }
+
+    .code-line.active {
+      background: var(--code-line-active);
+      border-left-color: var(--code-border-active);
+      transform: translateX(3px);
+    }
+
+    .line-num {
+      color: #64748b;
+      user-select: none;
+      min-width: 26px;
+      margin-right: 10px;
+      text-align: right;
+      font-size: 0.82rem;
+    }
+
+    .code-line.active .line-num {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .kw { color: #c084fc; font-weight: 600; }
+    .fn { color: #38bdf8; font-weight: 600; }
+    .num { color: #fbbf24; }
+    .str { color: #4ade80; }
+    .op { color: #94a3b8; }
+
+    .ma-legend {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed #334155;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    /* Side Status Panel */
+    .ma-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ma-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ma-box h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ma-vars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: flex-start;
+      min-height: 54px;
+    }
+
+    .var-chip {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s, border-color 0.2s, background-color 0.2s;
+    }
+
+    .var-chip.updated {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: scale(1.06);
+    }
+
+    .var-name {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .var-val {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .var-empty {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .ma-outbox {
+      background: #ffffff;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--success);
+      min-height: 60px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .out-token {
+      background: var(--success-bg);
+      color: #15803d;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #86efac;
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Question & Options */
+    .ma-q {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .ma-ans {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .ma-ans {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .ans-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: all 0.16s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ans-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-2px);
+    }
+
+    .ans-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .ans-btn:disabled {
+      cursor: default;
+    }
+
+    .ans-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ans-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.98rem;
+      word-break: break-word;
+    }
+
+    .ans-btn.selected {
+      border-color: var(--primary);
+      background: #dbeafe;
+    }
+    .ans-btn.selected .ans-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .ans-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+    }
+    .ans-btn.correct .ans-letter {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .ans-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+    .ans-btn.wrong .ans-letter {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Bottom Feedback Bar */
+    .ma-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 48px;
+      padding-top: 4px;
+    }
+
+    .ma-fb {
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      flex: 1;
+      display: none;
+    }
+
+    .ma-fb.show {
+      display: block;
+    }
+
+    .ma-fb.info {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .ma-fb.ok {
+      background: var(--success-bg);
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .ma-fb.err {
+      background: var(--danger-bg);
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .ma-next {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 12px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(31, 111, 209, 0.3);
+      transition: background 0.16s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .ma-next:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Overlays (Setup & Result) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 720px;
+      width: 100%;
+      padding: 26px 28px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: modalFade 0.22s ease-out;
+    }
+
+    @keyframes modalFade {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .panel-x {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .panel-x:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .panel h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .panel > p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .setup-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .setup-cols {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
+    .setup-col h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 12px 0 8px;
+    }
+
+    .setup-col h3:first-child {
+      margin-top: 0;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .opt {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+
+    .opt:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .opt[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(31, 111, 209, 0.3);
+    }
+
+    .op-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      min-height: 1.2em;
+    }
+
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .primary {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 28px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(31, 111, 209, 0.3);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .secondary:hover {
+      background: #e2e8f0;
+    }
+
+    /* Result Panel */
+    #overlay-result .panel {
+      max-width: 460px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .trophy-svg {
+      width: 110px;
+      height: 110px;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 8px 16px rgba(245, 158, 11, 0.3));
+    }
+
+    .winner {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .ma-stars {
+      display: flex;
+      gap: 8px;
+      font-size: 2.2rem;
+      color: #cbd5e1;
+    }
+
+    .ma-stars .star.on {
+      color: #f59e0b;
+      text-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
+    }
+
+    .stats {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      background: #f8fafc;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      width: 100%;
+    }
+
+    .result-btns {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .result-btns button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <main class="game">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="3"/>
+            <path d="M9 9h6M9 13h4M9 17h6"/>
+            <path d="M2 9h2M2 15h2M20 9h2M20 15h2"/>
+          </svg>
+          Mesin Algoritma <span class="badge-kelas" id="kelas-label">Kelas 5</span>
+        </div>
+        <button class="iconbtn" id="btn-music" type="button" aria-pressed="false" aria-label="Musik latar" title="Musik latar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>
+            <path class="slash" d="M3 3l18 18"/>
+          </svg>
+        </button>
+        <button class="iconbtn" id="btn-sfx" type="button" aria-pressed="true" aria-label="Efek suara" title="Efek suara">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/>
+            <path class="slash" d="M3 3l18 18"/>
+          </svg>
+        </button>
+        <button class="iconbtn" id="fullscreen" type="button" aria-label="Layar penuh" title="Layar penuh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g class="fs-in"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></g>
+            <g class="fs-out"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></g>
+          </svg>
+        </button>
+        <button class="iconbtn" id="open-settings" type="button" aria-label="Pengaturan" title="Pengaturan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Hint layar mendatar -->
+      <div class="rotate-hint" id="rotate">
+        <span>Tips: Putar HP mendatar (landscape) agar kode lebih nyaman dibaca.</span>
+        <button type="button" id="rotate-close">Tutup</button>
+      </div>
+
+      <!-- Area Permainan -->
+      <div class="ma-wrap">
+        <div class="ma-stage" id="stage">
+          <div class="ma-hud" id="hud"></div>
+
+          <div class="ma-main">
+            <!-- Panel Kiri: Kode -->
+            <div class="ma-code">
+              <div class="ma-codehead">
+                <span class="style-badge" id="style-tag">Pseudocode Indonesia</span>
+                <span class="ma-inp">Masukan: <b id="inp">x = 5</b></span>
+              </div>
+              <div class="ma-lines" id="code" aria-label="Kode program"></div>
+              <p class="ma-legend" id="legend">Baca perintah dari atas ke bawah. Perhatikan perubahan nilai variabel.</p>
+            </div>
+
+            <!-- Panel Kanan: Variabel & Keluaran -->
+            <div class="ma-side">
+              <div class="ma-box">
+                <h4>
+                  <span>Memori Variabel</span>
+                  <span id="step-indicator" style="color: var(--primary); font-weight:700;">Siap</span>
+                </h4>
+                <div id="vars" class="ma-vars"></div>
+              </div>
+              <div class="ma-box">
+                <h4>Keluaran Layar (Output)</h4>
+                <div id="outbox" class="ma-outbox"><span class="var-empty">Belum ada keluaran...</span></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="ma-q" id="q">Apa keluaran yang dicetak oleh mesin algoritma di atas?</p>
+          <div class="ma-ans" id="ans"></div>
+
+          <div class="ma-bottom">
+            <p class="ma-fb" id="fb" role="status"></p>
+            <button type="button" class="ma-next" id="next" hidden>Lanjut</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Overlay Pengaturan Awal -->
+  <div class="overlay" id="overlay-setup" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="panel">
+      <button class="panel-x" id="close-x" type="button" aria-label="Tutup pengaturan" title="Tutup" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+      <h1 id="setup-title">Mesin Algoritma</h1>
+      <p>Baca kodenya, bayangkan angka masukan diproses oleh mesin, lalu tebak keluaran akhirnya. Setelah kamu memilih jawaban, mesin akan menjalankan kode baris demi baris untuk membuktikan hasilnya!</p>
+
+      <div class="setup-cols">
+        <div class="setup-col">
+          <h3>Kelas</h3>
+          <div class="options" id="opt-kelas">
+            <button class="opt" type="button" data-value="5" aria-pressed="true">5</button>
+            <button class="opt" type="button" data-value="6" aria-pressed="false">6</button>
+            <button class="opt" type="button" data-value="7" aria-pressed="false">7</button>
+            <button class="opt" type="button" data-value="8" aria-pressed="false">8</button>
+            <button class="opt" type="button" data-value="9" aria-pressed="false">9</button>
+            <button class="opt" type="button" data-value="10" aria-pressed="false">10</button>
+            <button class="opt" type="button" data-value="11" aria-pressed="false">11</button>
+            <button class="opt" type="button" data-value="12" aria-pressed="false">12</button>
+          </div>
+
+          <h3>Pemain</h3>
+          <div class="options" id="opt-pl">
+            <button class="opt" type="button" data-value="1" aria-pressed="true">1 pemain</button>
+            <button class="opt" type="button" data-value="2" aria-pressed="false">2 pemain</button>
+          </div>
+          <p class="op-desc" id="pl-desc">Mode latihan mandiri: 5 soal dengan penghitung beruntun (streak).</p>
+
+          <h3>Gaya kode</h3>
+          <div class="options" id="opt-style">
+            <button class="opt" type="button" data-value="id" aria-pressed="true">Indonesia</button>
+            <button class="opt" type="button" data-value="py" aria-pressed="false">Python</button>
+          </div>
+        </div>
+
+        <div class="setup-col">
+          <h3>Level</h3>
+          <div class="options" id="opt-level">
+            <button class="opt" type="button" data-value="1" aria-pressed="true">Level 1</button>
+            <button class="opt" type="button" data-value="2" aria-pressed="false">Level 2</button>
+            <button class="opt" type="button" data-value="3" aria-pressed="false">Level 3</button>
+            <button class="opt" type="button" data-value="4" aria-pressed="false">Level 4</button>
+          </div>
+          <p class="op-desc" id="level-desc">Urutan perintah dasar & perubahan nilai variabel.</p>
+
+          <h3>Suara</h3>
+          <div class="options">
+            <button class="opt" type="button" id="setup-sfx" aria-pressed="true">Efek suara: Hidup</button>
+            <button class="opt" type="button" id="setup-music" aria-pressed="false">Musik: Mati</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="secondary" id="close-settings" type="button" hidden>Lanjutkan</button>
+        <button class="primary" id="start" type="button">Mulai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay Hasil Akhir -->
+  <div class="overlay" id="overlay-result" role="dialog" aria-modal="true" aria-labelledby="winner" hidden>
+    <div class="panel">
+      <svg class="trophy-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <circle cx="60" cy="60" r="54" fill="#FEF3C7"/>
+        <path d="M38 32h44v24c0 12.15-9.85 22-22 22s-22-9.85-22-22V32z" fill="#F59E0B"/>
+        <path d="M38 38H26c0 11 5.5 18 12 18V38zm44 0h12c0 11-5.5 18-12 18V38z" stroke="#D97706" stroke-width="5" stroke-linecap="round"/>
+        <rect x="54" y="76" width="12" height="14" fill="#D97706"/>
+        <rect x="40" y="90" width="40" height="10" rx="4" fill="#B45309"/>
+        <polygon points="60,42 63.5,49 71,50 65.5,55.5 66.8,63 60,59.5 53.2,63 54.5,55.5 49,50 56.5,49" fill="#FEF08A"/>
+      </svg>
+      <div class="winner" id="winner">Selesai!</div>
+      <div class="ma-stars" id="stars" aria-hidden="true">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <p class="stats" id="stats"></p>
+      <div class="result-btns">
+        <button class="primary" id="again" type="button">Main lagi</button>
+        <button class="secondary" id="settings-from-result" type="button">Ubah pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * MODUL AUDIO SINTETIS (Web Audio API)
+     * Menghasilkan efek suara klik, langkah eksekusi, jawaban benar, salah, dan musik latar lembut.
+     */
+    const SoundEngine = (() => {
+      let ctx = null;
+      let sfxEnabled = true;
+      let musicEnabled = false;
+      let musicTimer = null;
+      let noteIdx = 0;
+
+      // Tangga nada pentatonik ceria untuk musik latar
+      const melody = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
+
+      function initCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      function playTone(freq, type, duration, vol = 0.12, delay = 0) {
+        if (!sfxEnabled) return;
+        initCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function startMusicLoop() {
+        stopMusicLoop();
+        if (!musicEnabled) return;
+        initCtx();
+        musicTimer = setInterval(() => {
+          if (!musicEnabled || !ctx) return;
+          const freq = melody[noteIdx % melody.length];
+          noteIdx++;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0005, now);
+          gain.gain.exponentialRampToValueAtTime(0.025, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.48);
+        }, 520);
+      }
+
+      function stopMusicLoop() {
+        if (musicTimer) {
+          clearInterval(musicTimer);
+          musicTimer = null;
+        }
+      }
+
+      return {
+        click: () => playTone(520, 'sine', 0.08, 0.09),
+        step: () => playTone(640, 'triangle', 0.07, 0.07),
+        print: () => playTone(880, 'sine', 0.12, 0.1),
+        correct: () => {
+          playTone(523.25, 'triangle', 0.14, 0.14, 0);
+          playTone(659.25, 'triangle', 0.14, 0.14, 0.11);
+          playTone(783.99, 'triangle', 0.25, 0.16, 0.22);
+        },
+        wrong: () => {
+          playTone(240, 'sawtooth', 0.18, 0.1, 0);
+          playTone(190, 'sawtooth', 0.26, 0.1, 0.15);
+        },
+        win: () => {
+          [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+            playTone(f, 'triangle', 0.22, 0.14, i * 0.12);
+          });
+        },
+        setSfx(val) {
+          sfxEnabled = val;
+        },
+        getSfx() {
+          return sfxEnabled;
+        },
+        setMusic(val) {
+          musicEnabled = val;
+          if (musicEnabled) startMusicLoop();
+          else stopMusicLoop();
+        },
+        getMusic() {
+          return musicEnabled;
+        }
+      };
+    })();
+
+    /**
+     * GENERATOR SOAL & TRACE EKSEKUSI ALGORITMA
+     * Menghasilkan soal acak namun terstruktur sesuai Kelas (5-12), Level (1-4), dan Gaya (id/py).
+     */
+    const QuestionGenerator = (() => {
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      function makeDistractors(correctVal) {
+        const set = new Set([String(correctVal)]);
+        const num = Number(correctVal);
+
+        if (!isNaN(num) && String(correctVal).trim() !== '' && !String(correctVal).includes(' ')) {
+          const offsets = [-4, -3, -2, -1, 1, 2, 3, 4, 5, 10];
+          while (set.size < 4) {
+            const candidate = num + pick(offsets);
+            if (candidate !== num) set.add(String(candidate));
+          }
+        } else if (String(correctVal).includes(' ')) {
+          // Untuk keluaran deret angka dipisah spasi
+          const parts = String(correctVal).split(' ').map(Number);
+          if (parts.every(n => !isNaN(n))) {
+            set.add(parts.map(n => n + 1).join(' '));
+            set.add(parts.slice(0, Math.max(1, parts.length - 1)).join(' '));
+            set.add([...parts, parts[parts.length - 1] + 1].join(' '));
+            set.add(parts.reverse().join(' '));
+          }
+          while (set.size < 4) {
+            set.add(parts.map(n => n + randInt(2, 5)).join(' '));
+          }
+        } else {
+          // Untuk keluaran teks
+          const pool = ['Besar', 'Kecil', 'Genap', 'Ganjil', 'Lulus', 'Ulang', 'Ya', 'Tidak', 'Nol', 'Positif'];
+          for (const item of pool) {
+            if (set.size < 4 && item.toLowerCase() !== String(correctVal).toLowerCase()) {
+              set.add(item);
+            }
+          }
+        }
+
+        const arr = Array.from(set).slice(0, 4);
+        // Acak posisi pilihan
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      // LEVEL 1: Urutan & Variabel
+      function genLevel1(kelas, style) {
+        const scale = kelas >= 9 ? 3 : (kelas >= 7 ? 2 : 1);
+        const type = randInt(1, 3);
+
+        if (type === 1) {
+          const x = randInt(2, 8 * scale);
+          const a = randInt(2, 6 * scale);
+          const b = randInt(1, 5 * scale);
+          const y1 = x + a;
+          const y2 = y1 * 2 - b;
+
+          const lines = style === 'id' ? [
+            `x ← ${x}`,
+            `y ← x + ${a}`,
+            `y ← y * 2 - ${b}`,
+            `CETAK y`
+          ] : [
+            `x = ${x}`,
+            `y = x + ${a}`,
+            `y = y * 2 - ${b}`,
+            `print(y)`
+          ];
+
+          return {
+            input: `x = ${x}`,
+            lines,
+            legend: style === 'id' ? 'Tanda ← berarti mengisi nilai ke dalam variabel.' : 'Operator = mengisi nilai ke dalam variabel.',
+            steps: [
+              { line: 0, vars: { x }, out: [] },
+              { line: 1, vars: { x, y: y1 }, out: [] },
+              { line: 2, vars: { x, y: y2 }, out: [] },
+              { line: 3, vars: { x, y: y2 }, out: [String(y2)] }
+            ],
+            answer: String(y2),
+            explanation: `Awalnya x = ${x}. Lalu y menjadi ${x} + ${a} = ${y1}, kemudian y diubah menjadi ${y1} × 2 - ${b} = ${y2}.`
+          };
+        } else if (type === 2) {
+          // Pertukaran / Penjumlahan 2 variabel
+          const a = randInt(3, 9 * scale);
+          const b = randInt(2, 7 * scale);
+          const aNew = a + b;
+          const bNew = aNew - b;
+          const res = aNew + bNew;
+
+          const lines = style === 'id' ? [
+            `a ← ${a}`,
+            `b ← ${b}`,
+            `a ← a + b`,
+            `b ← a - b`,
+            `CETAK a + b`
+          ] : [
+            `a = ${a}`,
+            `b = ${b}`,
+            `a = a + b`,
+            `b = a - b`,
+            `print(a + b)`
+          ];
+
+          return {
+            input: `a = ${a}, b = ${b}`,
+            lines,
+            legend: 'Variabel dapat diperbarui menggunakan nilai lamanya sendiri.',
+            steps: [
+              { line: 0, vars: { a }, out: [] },
+              { line: 1, vars: { a, b }, out: [] },
+              { line: 2, vars: { a: aNew, b }, out: [] },
+              { line: 3, vars: { a: aNew, b: bNew }, out: [] },
+              { line: 4, vars: { a: aNew, b: bNew }, out: [String(res)] }
+            ],
+            answer: String(res),
+            explanation: `Nilai a menjadi ${a} + ${b} = ${aNew}. Lalu b menjadi ${aNew} - ${b} = ${bNew}. Hasil a + b adalah ${res}.`
+          };
+        } else {
+          // Operasi modulo / pembagian bulat untuk kelas lebih tinggi, atau perkalian untuk SD
+          const m = kelas >= 7 ? randInt(14, 29) : randInt(4, 12);
+          const k = kelas >= 7 ? randInt(3, 6) : randInt(2, 5);
+          const hasil = kelas >= 7 ? (m % k) + k : (m * k) - 3;
+
+          const lines = style === 'id' ? [
+            `n ← ${m}`,
+            kelas >= 7 ? `sisa ← n MOD ${k}` : `hasil ← n * ${k}`,
+            kelas >= 7 ? `hasil ← sisa + ${k}` : `hasil ← hasil - 3`,
+            `CETAK hasil`
+          ] : [
+            `n = ${m}`,
+            kelas >= 7 ? `sisa = n % ${k}` : `hasil = n * ${k}`,
+            kelas >= 7 ? `hasil = sisa + ${k}` : `hasil = hasil - 3`,
+            `print(hasil)`
+          ];
+
+          const step1Vars = kelas >= 7 ? { n: m, sisa: m % k } : { n: m, hasil: m * k };
+          const step2Vars = kelas >= 7 ? { n: m, sisa: m % k, hasil } : { n: m, hasil };
+
+          return {
+            input: `n = ${m}`,
+            lines,
+            legend: kelas >= 7 ? 'MOD / % menghitung sisa hasil bagi.' : 'Simbol * berarti operasi perkalian.',
+            steps: [
+              { line: 0, vars: { n: m }, out: [] },
+              { line: 1, vars: step1Vars, out: [] },
+              { line: 2, vars: step2Vars, out: [] },
+              { line: 3, vars: step2Vars, out: [String(hasil)] }
+            ],
+            answer: String(hasil),
+            explanation: kelas >= 7
+              ? `Sisa bagi ${m} dibagi ${k} adalah ${m % k}, lalu ditambah ${k} menjadi ${hasil}.`
+              : `${m} dikali ${k} sama dengan ${m * k}, lalu dikurangi 3 menjadi ${hasil}.`
+          };
+        }
+      }
+
+      // LEVEL 2: Percabangan (If - Else)
+      function genLevel2(kelas, style) {
+        const type = randInt(1, 2);
+        if (type === 1) {
+          const batas = kelas >= 8 ? randInt(60, 80) : randInt(10, 25);
+          const nilai = batas + pick([-5, -2, 0, 3, 7]);
+          const bonus = randInt(3, 8);
+          const cond = nilai >= batas;
+          const akhir = cond ? nilai + bonus : nilai - 2;
+
+          const lines = style === 'id' ? [
+            `skor ← ${nilai}`,
+            `JIKA skor >= ${batas} MAKA`,
+            `  skor ← skor + ${bonus}`,
+            `SELAIN ITU`,
+            `  skor ← skor - 2`,
+            `CETAK skor`
+          ] : [
+            `skor = ${nilai}`,
+            `if skor >= ${batas}:`,
+            `    skor = skor + ${bonus}`,
+            `else:`,
+            `    skor = skor - 2`,
+            `print(skor)`
+          ];
+
+          const steps = [
+            { line: 0, vars: { skor: nilai }, out: [] },
+            { line: 1, vars: { skor: nilai }, out: [] }
+          ];
+          if (cond) {
+            steps.push({ line: 2, vars: { skor: akhir }, out: [] });
+          } else {
+            steps.push({ line: 3, vars: { skor: nilai }, out: [] });
+            steps.push({ line: 4, vars: { skor: akhir }, out: [] });
+          }
+          steps.push({ line: 5, vars: { skor: akhir }, out: [String(akhir)] });
+
+          return {
+            input: `skor = ${nilai}`,
+            lines,
+            legend: 'Percabangan memilih salah satu jalur berdasarkan syarat benar atau salah.',
+            steps,
+            answer: String(akhir),
+            explanation: cond
+              ? `Karena ${nilai} >= ${batas} bernilai BENAR, skor ditambah ${bonus} menjadi ${akhir}.`
+              : `Karena ${nilai} >= ${batas} bernilai SALAH, mesin masuk ke cabang lainnya dan mengurangi 2 menjadi ${akhir}.`
+          };
+        } else {
+          // Cek Genap / Ganjil atau Kelipatan
+          const x = randInt(4, 15 + kelas);
+          const isEven = x % 2 === 0;
+          const outText = isEven ? 'Genap' : 'Ganjil';
+
+          const lines = style === 'id' ? [
+            `angka ← ${x}`,
+            `JIKA angka MOD 2 = 0 MAKA`,
+            `  CETAK "Genap"`,
+            `SELAIN ITU`,
+            `  CETAK "Ganjil"`
+          ] : [
+            `angka = ${x}`,
+            `if angka % 2 == 0:`,
+            `    print("Genap")`,
+            `else:`,
+            `    print("Ganjil")`
+          ];
+
+          const steps = [
+            { line: 0, vars: { angka: x }, out: [] },
+            { line: 1, vars: { angka: x }, out: [] }
+          ];
+          if (isEven) {
+            steps.push({ line: 2, vars: { angka: x }, out: ['Genap'] });
+          } else {
+            steps.push({ line: 3, vars: { angka: x }, out: [] });
+            steps.push({ line: 4, vars: { angka: x }, out: ['Ganjil'] });
+          }
+
+          return {
+            input: `angka = ${x}`,
+            lines,
+            legend: 'Bilangan habis dibagi 2 jika sisa baginya sama dengan 0.',
+            steps,
+            answer: outText,
+            explanation: `${x} dibagi 2 memiliki sisa ${x % 2}, sehingga keluarannya adalah "${outText}".`
+          };
+        }
+      }
+
+      // LEVEL 3: Perulangan (Loop)
+      function genLevel3(kelas, style) {
+        const type = randInt(1, 2);
+        if (type === 1) {
+          // Akumulator penjumlahan dalam loop
+          const n = kelas >= 8 ? randInt(4, 6) : randInt(3, 5);
+          const stepAdd = randInt(2, 4);
+          let total = 0;
+
+          const lines = style === 'id' ? [
+            `total ← 0`,
+            `ULANGI i DARI 1 SAMPAI ${n}`,
+            `  total ← total + ${stepAdd}`,
+            `CETAK total`
+          ] : [
+            `total = 0`,
+            `for i in range(1, ${n + 1}):`,
+            `    total = total + ${stepAdd}`,
+            `print(total)`
+          ];
+
+          const steps = [{ line: 0, vars: { total: 0 }, out: [] }];
+          for (let i = 1; i <= n; i++) {
+            steps.push({ line: 1, vars: { total, i }, out: [] });
+            total += stepAdd;
+            steps.push({ line: 2, vars: { total, i }, out: [] });
+          }
+          steps.push({ line: 3, vars: { total }, out: [String(total)] });
+
+          return {
+            input: `n = ${n}`,
+            lines,
+            legend: style === 'py' ? `range(1, ${n + 1}) mengulang i dari 1 sampai ${n}.` : `Perulangan berjalan sebanyak ${n} kali.`,
+            steps,
+            answer: String(total),
+            explanation: `Perulangan dijalankan ${n} kali, setiap putaran menambahkan ${stepAdd} ke total sehingga menjadi ${total}.`
+          };
+        } else {
+          // Mencetak deret angka di dalam perulangan
+          const awal = randInt(2, 6);
+          const lompat = randInt(2, 5);
+          const kali = randInt(3, 4);
+          let val = awal;
+          const printed = [];
+
+          const lines = style === 'id' ? [
+            `x ← ${awal}`,
+            `ULANGI ${kali} KALI`,
+            `  CETAK x`,
+            `  x ← x + ${lompat}`
+          ] : [
+            `x = ${awal}`,
+            `for k in range(${kali}):`,
+            `    print(x)`,
+            `    x = x + ${lompat}`
+          ];
+
+          const steps = [{ line: 0, vars: { x: val }, out: [] }];
+          for (let k = 0; k < kali; k++) {
+            steps.push({ line: 1, vars: { x: val, putaran: k + 1 }, out: [...printed] });
+            printed.push(String(val));
+            steps.push({ line: 2, vars: { x: val, putaran: k + 1 }, out: [...printed] });
+            val += lompat;
+            steps.push({ line: 3, vars: { x: val, putaran: k + 1 }, out: [...printed] });
+          }
+
+          return {
+            input: `x = ${awal}`,
+            lines,
+            legend: 'Perhatikan urutan: cetak nilai x dulu, baru tambahkan nilainya.',
+            steps,
+            answer: printed.join(' '),
+            explanation: `Nilai x dicetak mulai dari ${awal}, lalu bertambah ${lompat} setiap putaran sebanyak ${kali} kali: ${printed.join(', ')}.`
+          };
+        }
+      }
+
+      // LEVEL 4: Fungsi & Kombinasi Loop + Percabangan
+      function genLevel4(kelas, style) {
+        const type = randInt(1, 2);
+        if (type === 1) {
+          // Fungsi / Subprogram
+          const m = randInt(2, 4);
+          const c = randInt(1, 5);
+          const inp = randInt(3, 7 + Math.floor(kelas / 2));
+          const fRes = inp * m + c;
+          const finalRes = fRes + inp;
+
+          const lines = style === 'id' ? [
+            `FUNGSI hitung(a)`,
+            `  KEMBALIKAN a * ${m} + ${c}`,
+            `x ← ${inp}`,
+            `hasil ← hitung(x) + x`,
+            `CETAK hasil`
+          ] : [
+            `def hitung(a):`,
+            `    return a * ${m} + ${c}`,
+            `x = ${inp}`,
+            `hasil = hitung(x) + x`,
+            `print(hasil)`
+          ];
+
+          const steps = [
+            { line: 2, vars: { x: inp }, out: [] },
+            { line: 0, vars: { x: inp, a: inp }, out: [] },
+            { line: 1, vars: { x: inp, a: inp, return: fRes }, out: [] },
+            { line: 3, vars: { x: inp, hasil: finalRes }, out: [] },
+            { line: 4, vars: { x: inp, hasil: finalRes }, out: [String(finalRes)] }
+          ];
+
+          return {
+            input: `x = ${inp}`,
+            lines,
+            legend: 'Fungsi menerima nilai masukan, menghitungnya, lalu mengembalikan hasilnya.',
+            steps,
+            answer: String(finalRes),
+            explanation: `hitung(${inp}) menghasilkan ${inp} × ${m} + ${c} = ${fRes}. Kemudian ditambah x (${inp}) menjadi ${finalRes}.`
+          };
+        } else {
+          // Kombinasi Perulangan + Percabangan
+          const batasLoop = randInt(4, 6);
+          let poin = 0;
+
+          const lines = style === 'id' ? [
+            `poin ← 0`,
+            `ULANGI i DARI 1 SAMPAI ${batasLoop}`,
+            `  JIKA i MOD 2 = 0 MAKA`,
+            `    poin ← poin + i`,
+            `CETAK poin`
+          ] : [
+            `poin = 0`,
+            `for i in range(1, ${batasLoop + 1}):`,
+            `    if i % 2 == 0:`,
+            `        poin = poin + i`,
+            `print(poin)`
+          ];
+
+          const steps = [{ line: 0, vars: { poin: 0 }, out: [] }];
+          for (let i = 1; i <= batasLoop; i++) {
+            steps.push({ line: 1, vars: { poin, i }, out: [] });
+            steps.push({ line: 2, vars: { poin, i }, out: [] });
+            if (i % 2 === 0) {
+              poin += i;
+              steps.push({ line: 3, vars: { poin, i }, out: [] });
+            }
+          }
+          steps.push({ line: 4, vars: { poin }, out: [String(poin)] });
+
+          return {
+            input: `1..${batasLoop}`,
+            lines,
+            legend: 'Hanya angka genap (i habis dibagi 2) yang ditambahkan ke poin.',
+            steps,
+            answer: String(poin),
+            explanation: `Dari angka 1 sampai ${batasLoop}, bilangan genap yang dijumlahkan menghasilkan total poin = ${poin}.`
+          };
+        }
+      }
+
+      return {
+        generate(kelas, level, style) {
+          let q;
+          if (level === 1) q = genLevel1(kelas, style);
+          else if (level === 2) q = genLevel2(kelas, style);
+          else if (level === 3) q = genLevel3(kelas, style);
+          else q = genLevel4(kelas, style);
+
+          q.choices = makeDistractors(q.answer);
+          return q;
+        }
+      };
+    })();
+
+    /**
+     * PENGELOLA UTAMA GAME MESIN ALGORITMA
+     */
+    (() => {
+      const state = {
+        kelas: 5,
+        players: 1,
+        style: 'id',
+        level: 1,
+        started: false,
+        qIndex: 0,
+        totalQ: 5,
+        turn: 0, // 0 = P1, 1 = P2
+        scores: [0, 0],
+        streak: 0,
+        bestStreak: 0,
+        currentQ: null,
+        locked: false,
+        traceTimer: null
+      };
+
+      const levelDescriptions = {
+        1: 'Level 1: Urutan perintah dasar & perubahan nilai variabel.',
+        2: 'Level 2: Percabangan logika (JIKA / if-else).',
+        3: 'Level 3: Perulangan (ULANGI / for loop) dan akumulator.',
+        4: 'Level 4: Fungsi subprogram serta kombinasi loop & kondisi.'
+      };
+
+      // Referensi DOM
+      const el = {
+        kelasLabel: document.getElementById('kelas-label'),
+        hud: document.getElementById('hud'),
+        styleTag: document.getElementById('style-tag'),
+        inp: document.getElementById('inp'),
+        code: document.getElementById('code'),
+        legend: document.getElementById('legend'),
+        vars: document.getElementById('vars'),
+        outbox: document.getElementById('outbox'),
+        stepIndicator: document.getElementById('step-indicator'),
+        ans: document.getElementById('ans'),
+        fb: document.getElementById('fb'),
+        next: document.getElementById('next'),
+        overlaySetup: document.getElementById('overlay-setup'),
+        overlayResult: document.getElementById('overlay-result'),
+        closeX: document.getElementById('close-x'),
+        closeSettings: document.getElementById('close-settings'),
+        plDesc: document.getElementById('pl-desc'),
+        levelDesc: document.getElementById('level-desc'),
+        btnSfx: document.getElementById('btn-sfx'),
+        btnMusic: document.getElementById('btn-music'),
+        setupSfx: document.getElementById('setup-sfx'),
+        setupMusic: document.getElementById('setup-music'),
+        winner: document.getElementById('winner'),
+        stars: document.getElementById('stars'),
+        stats: document.getElementById('stats')
+      };
+
+      // Syntax highlighting sederhana
+      function formatCodeLine(line) {
+        let escaped = line
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+
+        // String literal
+        escaped = escaped.replace(/(".*?")/g, '<span class="str">$1</span>');
+        // Keywords Indonesia & Python
+        escaped = escaped.replace(/\b(JIKA|MAKA|SELAIN ITU|ULANGI|DARI|SAMPAI|KALI|CETAK|FUNGSI|KEMBALIKAN|MOD|if|else|for|in|range|def|return|print)\b/g, '<span class="kw">$1</span>');
+        // Numbers
+        escaped = escaped.replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
+        return escaped;
+      }
+
+      function renderHUD() {
+        const qNum = state.qIndex + 1;
+        if (state.players === 1) {
+          el.hud.innerHTML = `
+            <div class="hud-group">
+              <span class="hud-pill">Soal ${qNum} / ${state.totalQ}</span>
+              <span class="hud-pill">Level ${state.level}</span>
+            </div>
+            <div class="hud-group">
+              <span class="hud-pill">Skor: <b>${state.scores[0]}</b></span>
+              <span class="hud-pill">Beruntun: <b>${state.streak}🔥</b></span>
+            </div>
+          `;
+        } else {
+          const p1Cls = state.turn === 0 ? 'hud-pill active-p1' : 'hud-pill';
+          const p2Cls = state.turn === 1 ? 'hud-pill active-p2' : 'hud-pill';
+          el.hud.innerHTML = `
+            <div class="hud-group">
+              <span class="hud-pill">Soal ${qNum} / ${state.totalQ}</span>
+              <span class="hud-pill">Giliran: <b>Pemain ${state.turn + 1}</b></span>
+            </div>
+            <div class="hud-group">
+              <span class="${p1Cls}">Pemain 1: <b>${state.scores[0]}</b></span>
+              <span class="${p2Cls}">Pemain 2: <b>${state.scores[1]}</b></span>
+            </div>
+          `;
+        }
+      }
+
+      function renderVars(varsObj, prevVarsObj = {}) {
+        const keys = Object.keys(varsObj);
+        if (keys.length === 0) {
+          el.vars.innerHTML = '<span class="var-empty">Menunggu eksekusi...</span>';
+          return;
+        }
+        el.vars.innerHTML = keys.map(k => {
+          const changed = prevVarsObj[k] !== varsObj[k];
+          return `<div class="var-chip ${changed ? 'updated' : ''}">
+            <span class="var-name">${k}</span>
+            <span>=</span>
+            <span class="var-val">${varsObj[k]}</span>
+          </div>`;
+        }).join('');
+      }
+
+      function renderOutput(outArr) {
+        if (!outArr || outArr.length === 0) {
+          el.outbox.innerHTML = '<span class="var-empty">Belum ada keluaran...</span>';
+          return;
+        }
+        el.outbox.innerHTML = outArr.map(item => `<span class="out-token">${item}</span>`).join('');
+      }
+
+      function highlightLine(lineIdx) {
+        const nodes = el.code.querySelectorAll('.code-line');
+        nodes.forEach((node, idx) => {
+          node.classList.toggle('active', idx === lineIdx);
+        });
+      }
+
+      function loadQuestion() {
+        clearTimeout(state.traceTimer);
+        state.locked = false;
+        el.fb.className = 'ma-fb';
+        el.fb.textContent = '';
+        el.next.hidden = true;
+        el.stepIndicator.textContent = 'Siap';
+
+        el.kelasLabel.textContent = `Kelas ${state.kelas}`;
+        el.styleTag.textContent = state.style === 'id' ? 'Pseudocode Indonesia' : 'Bahasa Python';
+
+        const q = QuestionGenerator.generate(state.kelas, state.level, state.style);
+        state.currentQ = q;
+
+        el.inp.textContent = q.input;
+        el.legend.textContent = q.legend;
+
+        el.code.innerHTML = q.lines.map((line, i) => `
+          <div class="code-line" data-line="${i}">
+            <span class="line-num">${i + 1}</span>
+            <span>${formatCodeLine(line)}</span>
+          </div>
+        `).join('');
+
+        renderVars({});
+        renderOutput([]);
+        renderHUD();
+
+        const letters = ['A', 'B', 'C', 'D'];
+        el.ans.innerHTML = q.choices.map((choice, idx) => `
+          <button type="button" class="ans-btn" data-choice="${choice}">
+            <span class="ans-letter">${letters[idx]}</span>
+            <span class="ans-text">${choice}</span>
+          </button>
+        `).join('');
+
+        el.ans.querySelectorAll('.ans-btn').forEach(btn => {
+          btn.addEventListener('click', () => handleAnswer(btn));
+        });
+      }
+
+      function handleAnswer(selectedBtn) {
+        if (state.locked) return;
+        state.locked = true;
+        SoundEngine.click();
+
+        const chosen = selectedBtn.dataset.choice;
+        const correct = state.currentQ.answer;
+        const isRight = chosen === correct;
+
+        // Nonaktifkan semua tombol
+        el.ans.querySelectorAll('.ans-btn').forEach(btn => {
+          btn.disabled = true;
+          if (btn === selectedBtn) btn.classList.add('selected');
+        });
+
+        // Tampilkan status menjalankan mesin
+        el.fb.className = 'ma-fb info show';
+        el.fb.textContent = 'Mesin sedang menjalankan kode baris demi baris...';
+
+        // Jalankan animasi trace langkah demi langkah
+        const steps = state.currentQ.steps;
+        let stepIdx = 0;
+        let prevVars = {};
+        let prevOutLen = 0;
+
+        function runNextStep() {
+          if (stepIdx < steps.length) {
+            const st = steps[stepIdx];
+            highlightLine(st.line);
+            renderVars(st.vars, prevVars);
+            renderOutput(st.out);
+
+            el.stepIndicator.textContent = `Baris ${st.line + 1}`;
+            if (st.out.length > prevOutLen) {
+              SoundEngine.print();
+            } else {
+              SoundEngine.step();
+            }
+
+            prevVars = { ...st.vars };
+            prevOutLen = st.out.length;
+            stepIdx++;
+            state.traceTimer = setTimeout(runNextStep, 560);
+          } else {
+            // Selesai eksekusi
+            el.stepIndicator.textContent = 'Selesai';
+            el.ans.querySelectorAll('.ans-btn').forEach(btn => {
+              if (btn.dataset.choice === correct) {
+                btn.classList.add('correct');
+              } else if (btn === selectedBtn && !isRight) {
+                btn.classList.add('wrong');
+              }
+            });
+
+            if (isRight) {
+              SoundEngine.correct();
+              state.scores[state.turn] += 100;
+              if (state.players === 1) {
+                state.streak++;
+                if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+              }
+              el.fb.className = 'ma-fb ok show';
+              el.fb.textContent = `Tepat sekali! ${state.currentQ.explanation}`;
+            } else {
+              SoundEngine.wrong();
+              if (state.players === 1) state.streak = 0;
+              el.fb.className = 'ma-fb err show';
+              el.fb.textContent = `Belum tepat (Jawaban: ${correct}). ${state.currentQ.explanation}`;
+            }
+
+            renderHUD();
+            el.next.textContent = (state.qIndex + 1 >= state.totalQ) ? 'Lihat Hasil' : 'Lanjut';
+            el.next.hidden = false;
+          }
+        }
+
+        runNextStep();
+      }
+
+      function nextQuestion() {
+        SoundEngine.click();
+        state.qIndex++;
+        if (state.qIndex >= state.totalQ) {
+          showResults();
+          return;
+        }
+        if (state.players === 2) {
+          state.turn = state.qIndex % 2;
+        }
+        loadQuestion();
+      }
+
+      function showResults() {
+        SoundEngine.win();
+        el.overlayResult.hidden = false;
+
+        const starEls = el.stars.querySelectorAll('.star');
+        let starCount = 1;
+
+        if (state.players === 1) {
+          const maxScore = state.totalQ * 100;
+          const pct = (state.scores[0] / maxScore) * 100;
+          if (pct >= 80) starCount = 3;
+          else if (pct >= 50) starCount = 2;
+
+          el.winner.textContent = pct >= 80 ? 'Luar Biasa!' : (pct >= 50 ? 'Bagus Sekali!' : 'Terus Berlatih!');
+          el.stats.innerHTML = `
+            Kelas ${state.kelas} • Level ${state.level}<br>
+            Skor Akhir: <b>${state.scores[0]} / ${maxScore}</b><br>
+            Jawaban Benar Beruntun Terbaik: <b>${state.bestStreak}</b>
+          `;
+        } else {
+          const [s1, s2] = state.scores;
+          if (s1 > s2) {
+            el.winner.textContent = 'Pemain 1 Menang!';
+            starCount = 3;
+          } else if (s2 > s1) {
+            el.winner.textContent = 'Pemain 2 Menang!';
+            starCount = 3;
+          } else {
+            el.winner.textContent = 'Hasil Seri!';
+            starCount = 2;
+          }
+          el.stats.innerHTML = `
+            Kelas ${state.kelas} • Level ${state.level}<br>
+            Skor Pemain 1: <b>${s1}</b> &nbsp;|&nbsp; Skor Pemain 2: <b>${s2}</b>
+          `;
+        }
+
+        starEls.forEach((s, idx) => {
+          s.classList.toggle('on', idx < starCount);
+        });
+      }
+
+      function startNewGame() {
+        SoundEngine.click();
+        state.started = true;
+        state.qIndex = 0;
+        state.turn = 0;
+        state.scores = [0, 0];
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.totalQ = state.players === 2 ? 6 : 5;
+
+        el.overlaySetup.hidden = true;
+        el.overlayResult.hidden = true;
+        el.closeX.hidden = false;
+        el.closeSettings.hidden = false;
+        loadQuestion();
+      }
+
+      // Setup Pilihan di Overlay
+      function bindOptionGroup(containerId, key, isNumeric, callback) {
+        const container = document.getElementById(containerId);
+        container.querySelectorAll('.opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundEngine.click();
+            container.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', 'false'));
+            btn.setAttribute('aria-pressed', 'true');
+            state[key] = isNumeric ? Number(btn.dataset.value) : btn.dataset.value;
+            if (callback) callback(state[key]);
+          });
+        });
+      }
+
+      bindOptionGroup('opt-kelas', 'kelas', true);
+      bindOptionGroup('opt-pl', 'players', true, (val) => {
+        el.plDesc.textContent = val === 1
+          ? 'Mode latihan mandiri: 5 soal dengan penghitung beruntun (streak).'
+          : 'Mode duel bergantian: 6 soal (3 soal untuk masing-masing pemain).';
+      });
+      bindOptionGroup('opt-style', 'style', false);
+      bindOptionGroup('opt-level', 'level', true, (val) => {
+        el.levelDesc.textContent = levelDescriptions[val];
+      });
+
+      // Sinkronisasi Tombol Suara
+      function syncAudioButtons() {
+        const sfxOn = SoundEngine.getSfx();
+        const musicOn = SoundEngine.getMusic();
+
+        el.btnSfx.setAttribute('aria-pressed', String(sfxOn));
+        el.setupSfx.setAttribute('aria-pressed', String(sfxOn));
+        el.setupSfx.textContent = `Efek suara: ${sfxOn ? 'Hidup' : 'Mati'}`;
+
+        el.btnMusic.setAttribute('aria-pressed', String(musicOn));
+        el.setupMusic.setAttribute('aria-pressed', String(musicOn));
+        el.setupMusic.textContent = `Musik: ${musicOn ? 'Hidup' : 'Mati'}`;
+      }
+
+      function toggleSfx() {
+        SoundEngine.setSfx(!SoundEngine.getSfx());
+        syncAudioButtons();
+        SoundEngine.click();
+      }
+
+      function toggleMusic() {
+        SoundEngine.setMusic(!SoundEngine.getMusic());
+        syncAudioButtons();
+        SoundEngine.click();
+      }
+
+      el.btnSfx.addEventListener('click', toggleSfx);
+      el.setupSfx.addEventListener('click', toggleSfx);
+      el.btnMusic.addEventListener('click', toggleMusic);
+      el.setupMusic.addEventListener('click', toggleMusic);
+
+      // Kontrol Layar Penuh
+      document.getElementById('fullscreen').addEventListener('click', () => {
+        SoundEngine.click();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      // Kontrol Modal & Navigasi
+      document.getElementById('start').addEventListener('click', startNewGame);
+      document.getElementById('again').addEventListener('click', startNewGame);
+      el.next.addEventListener('click', nextQuestion);
+
+      document.getElementById('open-settings').addEventListener('click', () => {
+        SoundEngine.click();
+        el.overlaySetup.hidden = false;
+      });
+
+      document.getElementById('settings-from-result').addEventListener('click', () => {
+        SoundEngine.click();
+        el.overlayResult.hidden = true;
+        el.overlaySetup.hidden = false;
+      });
+
+      const closeSetupModal = () => {
+        if (!state.started) return;
+        SoundEngine.click();
+        el.overlaySetup.hidden = true;
+      };
+      el.closeX.addEventListener('click', closeSetupModal);
+      el.closeSettings.addEventListener('click', closeSetupModal);
+
+      document.getElementById('rotate-close').addEventListener('click', () => {
+        document.getElementById('rotate').classList.add('dismissed');
+      });
+
+      // Inisialisasi awal
+      syncAudioButtons();
+    })();
+  </script>
+</body>
+</html>
